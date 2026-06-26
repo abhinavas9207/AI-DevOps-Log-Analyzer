@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block page_title %}Upload Server Logs{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="glass-card upload-card">
+        <h2>Upload Logs for AI Analysis</h2>
+        <p>Supported format: standard text server logs (.log, .txt)</p>
+        
+        {% if error %}
+        <div class="alert error">
+            <i data-lucide="alert-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+            {% csrf_token %}
+            <div class="drop-zone" id="dropZone">
+                <i data-lucide="file-up" class="upload-icon"></i>
+                <span class="drop-text">Drag & drop your log file here</span>
+                <span class="or">or</span>
+                <input type="file" name="log_file" id="fileInput" accept=".log,.txt" required>
+                <label for="fileInput" class="btn-primary">Browse Files</label>
+            </div>
+            
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <i data-lucide="cpu"></i> Run AI Analysis
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            document.querySelector('.drop-text').textContent = `Selected: ${fileInput.files[0].name}`;
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+            document.querySelector('.drop-text').textContent = `Selected: ${fileInput.files[0].name}`;
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI DevOps Log Analyzer</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="login-page-container">
+        <!-- Floating glow blobs -->
+        <div class="glow-blob blob-blue"></div>
+        <div class="glow-blob blob-purple"></div>
+        <div class="glow-blob blob-red"></div>
+
+        <!-- Glassmorphic login card -->
+        <div class="login-card" style="max-width: 500px; padding: 3rem 2.2rem;">
+            <div class="login-logo">
+                <i data-lucide="activity"></i>
+                <h2>LogAI</h2>
+            </div>
+            
+            <p class="login-header-desc">Create an account to start analyzing DevOps logs.</p>
+
+            {% if error %}
+            <div class="login-alert">
+                <i data-lucide="alert-triangle"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                
+                <div class="form-group-custom">
+                    <label>Choose Account Role</label>
+                    <div class="role-selector-container">
+                        <div class="role-card active" data-role="user">
+                            <i data-lucide="user"></i>
+                            <span>Standard User</span>
+                        </div>
+                        <div class="role-card" data-role="admin">
+                            <i data-lucide="shield"></i>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="role" id="selected-role" value="user">
+                </div>
+
+                <div class="form-group-custom">
+                    <label for="id_username">Username</label>
+                    <div class="input-icon-wrapper">
+                        <input type="text" name="username" id="id_username" class="input-field-custom" placeholder="e.g. dev_ops_lead" required autofocus>
+                        <i data-lucide="user"></i>
+                    </div>
+                </div>
+
+                <div class="form-group-custom">
+                    <label for="id_email">Email Address</label>
+                    <div class="input-icon-wrapper">
+                        <input type="email" name="email" id="id_email" class="input-field-custom" placeholder="you@example.com" required>
+                        <i data-lucide="mail"></i>
+                    </div>
+                </div>
+
+                <div class="form-group-custom">
+                    <label for="id_password">Password</label>
+                    <div class="input-icon-wrapper">
+                        <input type="password" name="password" id="id_password" class="input-field-custom" placeholder="••••••••" required>
+                        <i data-lucide="lock"></i>
+                    </div>
+                </div>
+
+                <div class="form-group-custom">
+                    <label for="id_confirm_password">Confirm Password</label>
+                    <div class="input-icon-wrapper">
+                        <input type="password" name="confirm_password" id="id_confirm_password" class="input-field-custom" placeholder="••••••••" required>
+                        <i data-lucide="check-square"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" style="margin-top: 1.5rem;">
+                    <span>Create Account</span>
+                    <i data-lucide="user-plus"></i>
+                </button>
+
+                <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    Already have an account? <a href="{% url 'login' %}" class="forgot-link">Sign In</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Initialize icons -->
+    <script>
+      lucide.createIcons();
+
+      // Role toggle interaction logic
+      const roleCards = document.querySelectorAll('.role-card');
+      const roleInput = document.getElementById('selected-role');
+
+      roleCards.forEach(card => {
+          card.addEventListener('click', () => {
+              roleCards.forEach(c => c.classList.remove('active'));
+              card.classList.add('active');
+              roleInput.value = card.getAttribute('data-role');
+          });
+      });
+    </script>
+</body>
+</html>

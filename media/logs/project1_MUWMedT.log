@@ -1,0 +1,25 @@
+2026-04-26 21:00:01 - INFO - main - Application started
+2026-04-26 21:00:03 - INFO - config - Loading configuration file
+2026-04-26 21:00:05 - WARNING - config - Missing optional field 'timeout'
+2026-04-26 21:00:07 - INFO - database - Attempting database connection
+2026-04-26 21:00:08 - ERROR - database - Connection timeout
+2026-04-26 21:00:09 - INFO - database - Retrying connection (1/3)
+2026-04-26 21:00:11 - ERROR - database - Connection failed: invalid credentials
+2026-04-26 21:00:13 - CRITICAL - database - Unable to establish database connection
+2026-04-26 21:00:15 - INFO - auth - User login attempt: username=admin
+2026-04-26 21:00:16 - WARNING - auth - Incorrect password
+2026-04-26 21:00:18 - ERROR - auth - Account locked due to multiple failed attempts
+2026-04-26 21:00:20 - INFO - api - Sending request to external API
+2026-04-26 21:00:21 - ERROR - api - API request failed: 500 Internal Server Error
+2026-04-26 21:00:23 - DEBUG - parser - Raw response data: NULL
+2026-04-26 21:00:24 - ERROR - parser - Failed to parse JSON response
+2026-04-26 21:00:26 - INFO - file - Opening file: data.csv
+2026-04-26 21:00:27 - ERROR - file - File not found: data.csv
+2026-04-26 21:00:29 - WARNING - file - Using default dataset
+2026-04-26 21:00:31 - INFO - calc - Performing division operation
+2026-04-26 21:00:32 - ERROR - calc - Division by zero exception
+2026-04-26 21:00:34 - DEBUG - calc - Value of divisor = 0
+2026-04-26 21:00:36 - INFO - system - Memory usage check
+2026-04-26 21:00:37 - WARNING - system - High memory usage detected (92%)
+2026-04-26 21:00:39 - CRITICAL - system - Application crash detected
+2026-04-26 21:00:40 - INFO - main - Application terminated unexpectedly

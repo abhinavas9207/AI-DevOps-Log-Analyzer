@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block page_title %}System Health Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Top Stats Cards -->
+    <div class="glass-card stat-card">
+        <div class="stat-icon pulse-glow"><i data-lucide="activity"></i></div>
+        <div class="stat-info">
+            <h3>System Health</h3>
+            <p id="healthScore" class="stat-value">--%</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon error-glow"><i data-lucide="alert-triangle"></i></div>
+        <div class="stat-info">
+            <h3>Anomalies Detected</h3>
+            <p id="anomaliesCount" class="stat-value">--</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon info-glow"><i data-lucide="file-text"></i></div>
+        <div class="stat-info">
+            <h3>Total Logs Analyzed</h3>
+            <p id="totalLogs" class="stat-value">--</p>
+        </div>
+    </div>
+
+    <!-- Charts Area -->
+    <div class="glass-card chart-card full-width">
+        <h3>Log Level Distribution</h3>
+        <div class="chart-container">
+            <canvas id="levelChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Alerts Table -->
+    <div class="glass-card table-card full-width">
+        <h3><i data-lucide="bell-ring" style="color: #ff4757;"></i> Recent Critical Anomalies</h3>
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Level</th>
+                    <th>Anomaly Score</th>
+                    <th>Message Snippet</th>
+                </tr>
+            </thead>
+            <tbody id="alertsTableBody">
+                <tr><td colspan="4" class="text-center">Loading data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Fetch stats via API and render dashboard
+    fetch('/api/stats/')
+        .then(response => response.json())
+        .then(data => {
+            // Update Metric Cards
+            document.getElementById('healthScore').textContent = data.system_health.toFixed(1) + '%';
+            document.getElementById('healthScore').style.color = data.system_health > 90 ? '#2ed573' : (data.system_health > 70 ? '#ffa502' : '#ff4757');
+            
+            document.getElementById('anomaliesCount').textContent = data.anomalies_count;
+            document.getElementById('totalLogs').textContent = data.total_entries;
+
+            const ctx = document.getElementById('levelChart').getContext('2d');
+            const levelData = data.level_counts;
+            
+            const bgColors = {
+                'INFO': 'rgba(46, 213, 115, 0.7)',
+                'WARNING': 'rgba(255, 165, 2, 0.7)',
+                'ERROR': 'rgba(255, 71, 87, 0.7)',
+                'DEBUG': 'rgba(116, 125, 140, 0.7)',
+                'CRITICAL': 'rgba(255, 107, 129, 0.7)',
+                'UNKNOWN': 'rgba(164, 176, 190, 0.7)'
+            };
+            const borderColors = {
+                'INFO': '#2ed573',
+                'WARNING': '#ffa502',
+                'ERROR': '#ff4757',
+                'DEBUG': '#747d8c',
+                'CRITICAL': '#ff6b81',
+                'UNKNOWN': '#a4b0be'
+            };
+
+            const labels = Object.keys(levelData);
+            const dataValues = Object.values(levelData);
+            const backgroundColors = labels.map(l => bgColors[l] || 'rgba(55, 66, 250, 0.7)');
+            const borderColorsArray = labels.map(l => borderColors[l] || '#3742fa');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Log Count',
+                        data: dataValues,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColorsArray,
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#a4b0be' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a4b0be' }
+                        }
+                    }
+                }
+            });
+
+            // Populate Alerts Table
+            const tbody = document.getElementById('alertsTableBody');
+            tbody.innerHTML = '';
+            if (data.recent_anomalies.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">No anomalies found. Everything is stable.</td></tr>';
+            } else {
+                data.recent_anomalies.forEach(anomaly => {
+                    const levelClass = anomaly.level ? anomaly.level.toLowerCase() : 'unknown';
+                    const row = `<tr>
+                        <td>${anomaly.timestamp || 'N/A'}</td>
+                        <td><span class="badge ${levelClass}">${anomaly.level || 'UNKNOWN'}</span></td>
+                        <td><span class="score negative">${anomaly.anomaly_score.toFixed(3)}</span></td>
+                        <td class="message-cell">${anomaly.message.substring(0, 80)}...</td>
+                    </tr>`;
+                    
+                    let solutionRow = '';
+                    if (anomaly.solution_tip) {
+                        solutionRow = `
+                        <tr class="solution-row">
+                            <td colspan="4">
+                                <div class="solution-box">
+                                    <div class="solution-icon"><i data-lucide="lightbulb"></i></div>
+                                    <div class="solution-content">
+                                        <h4>Suggested Fix</h4>
+                                        <p>${anomaly.solution_tip}</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }
+                    
+                    tbody.innerHTML += row + solutionRow;
+                });
+                // Re-initialize lucide icons for newly added HTML
+                lucide.createIcons();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching dashboard data:', error);
+            document.getElementById('alertsTableBody').innerHTML = '<tr><td colspan="4" class="text-center text-error">Failed to load data. Have you uploaded logs yet?</td></tr>';
+        });
+</script>
+{% endblock %}

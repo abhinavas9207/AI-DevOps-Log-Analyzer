@@ -1,0 +1,10 @@
+2026-04-26 21:00:01 - INFO - Application started
+2026-04-26 21:00:05 - INFO - User logged in
+2026-04-26 21:00:10 - WARNING - Invalid input detected in form
+2026-04-26 21:00:15 - ERROR - Failed to connect to database
+2026-04-26 21:00:20 - DEBUG - Variable x value is 0
+2026-04-26 21:00:25 - ERROR - Division by zero exception
+2026-04-26 21:00:30 - INFO - Retrying database connection
+2026-04-26 21:00:35 - INFO - Database connected successfully
+2026-04-26 21:00:40 - CRITICAL - System crash detected
+2026-04-26 21:00:45 - INFO - Application stopped
